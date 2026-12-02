@@ -137,7 +137,7 @@ function viewChapter(){
           if(o === q.a) cls += ' ok';
           else if(o === sel) cls += ' no';
         }
-        h += '<button class="'+cls+'" '+(sel!=null?'disabled':'')+' onclick="pick('+i+',\''+esc(o).replace(/'/g,"\\'")+'\')">'+esc(o)+'</button>';
+        h += '<button class="'+cls+'" onclick="pick('+i+',\''+esc(o).replace(/'/g,"\\'")+'\')">'+esc(o)+'</button>';
       });
       h += '</div>';
     });
@@ -209,7 +209,7 @@ function viewQuiz7(){
     q.o.forEach(o=>{
       let cls='opt';
       if(sel!=null){ if(o===q.o[q.a]) cls+=' ok'; else if(o===sel) cls+=' no'; }
-      h += '<button class="'+cls+'" '+(sel!=null?'disabled':'')+' onclick="pick7('+i+',\''+esc(o).replace(/'/g,"\\'")+'\')">'+esc(o)+'</button>';
+      h += '<button class="'+cls+'" onclick="pick7('+i+',\''+esc(o).replace(/'/g,"\\'")+'\')">'+esc(o)+'</button>';
     });
     h+='</div>';
   });
@@ -218,7 +218,7 @@ function viewQuiz7(){
   fa.o.forEach((o,i)=>{
     let cls='opt';
     if(fs!=null){ if(o===fa.o[fa.a]) cls+=' ok'; else if(o===fs) cls+=' no'; }
-    h += '<button class="'+cls+'" '+(fs!=null?'disabled':'')+' onclick="pickFinal('+i+')">'+esc(o)+'</button>';
+    h += '<button class="'+cls+'" onclick="pickFinal('+i+')">'+esc(o)+'</button>';
   });
   h += '</div>';
   const ready = r.quiz.every((q,i)=>a[i]!=null) && fs!=null;
@@ -285,11 +285,11 @@ function resume(){ S.phase = S.ch>=7 ? 'story' : 'chapter'; render(); }
 function pick(i, o){
   const ch = S.ch, q = items(ch)[i];
   S.ans[ch] = S.ans[ch] || {};
-  if(S.ans[ch][i] != null) return;
-  S.ans[ch][i] = o; save(); render();
+  if(S.ans[ch][i] === o) return;
+  S.ans[ch][i] = o; save(); render(true);
 }
-function pick7(i, o){ S.ans[6] = S.ans[6] || {}; if(S.ans[6][i]!=null) return; S.ans[6][i]=o; save(); render(); }
-function pickFinal(i){ if(S.finalAns!=null) return; S.finalAns=R().final.o[i]; save(); render(); }
+function pick7(i, o){ S.ans[6] = S.ans[6] || {}; if(S.ans[6][i]===o) return; S.ans[6][i]=o; save(); render(true); }
+function pickFinal(i){ if(S.finalAns===R().final.o[i]) return; S.finalAns=R().final.o[i]; save(); render(true); }
 function toGroup(){ S.phase='group'; save(); render(); }
 function setPts(p){ S.pts[S.ch]=p; S.phase='card'; save(); render(); }
 function nextChapter(){ S.ch++; S.phase = S.ch>=6 ? 'story' : 'chapter'; save(); render(); }
@@ -329,8 +329,9 @@ function copyLog(){
 }
 function restart(){ localStorage.removeItem(K+'state'); S = {room:null, ch:0, phase:'home', ans:{}, pts:{}, storyRead:false, ch7ans:null, finalAns:null, start:0}; render(); }
 
-function render(){
+function render(keep){
   const el = document.getElementById('app');
+  const y = keep ? window.scrollY : 0;
   let h = '';
   if(S.phase==='home') h = viewHome();
   else if(S.phase==='teacher') h = viewTeacher();
@@ -341,7 +342,7 @@ function render(){
   else if(S.phase==='quiz7') h = viewQuiz7();
   else if(S.phase==='end') h = viewEnd();
   el.innerHTML = h;
-  window.scrollTo(0,0);
+  window.scrollTo(0, keep ? y : 0);
 }
 (function init(){
   const q = new URLSearchParams(location.search).get('room');
